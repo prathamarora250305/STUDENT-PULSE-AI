@@ -1,79 +1,185 @@
-# StudentPulse AI
+<div align="center">
 
-**Tagline:** *Bridge the Gap Between Your Curriculum and Your Career.*
+# 🎓 StudentPulse AI
 
-StudentPulse AI is an AI-powered student success, industry skill benchmarking, and career-readiness platform built with **React + Vite + Tailwind CSS + Recharts**, **Python FastAPI**, **Supabase (PostgreSQL, Auth, RLS)**, and **Google Gemini 2.5 Flash**.
+### *Bridge the Gap Between Your Curriculum and Your Career*
+
+An AI-powered student success, industry skill benchmarking, interactive analytics, and career-readiness platform built with **React**, **FastAPI**, **Supabase**, **Groq**, and **Google Gemini**.
+
+<p align="center">
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-2563EB?style=for-the-badge&logo=open-source-initiative&logoColor=white" alt="MIT License" />
+  </a>
+  <img src="https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=0F172A" alt="React 18" />
+  <img src="https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL_%26_RLS-3FCF8E?style=for-the-badge&logo=supabase&logoColor=0F172A" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Vercel-Ready-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel Ready" />
+</p>
+
+<p align="center">
+  <a href="#-key-features">✨ Features</a> •
+  <a href="#-screenshots">📸 Screenshots</a> •
+  <a href="#%EF%B8%8F-tech-stack">🛠️ Tech Stack</a> •
+  <a href="#%EF%B8%8F-architecture">🏗️ Architecture</a> •
+  <a href="#-quick-start">🚀 Quick Start</a> •
+  <a href="#-api-endpoints">📡 API</a> •
+  <a href="#-testing">🧪 Testing</a> •
+  <a href="#-license">📄 License</a>
+</p>
+
+</div>
 
 ---
 
-## Architecture Overview
+## ✨ Key Features
+
+| Module | What It Does |
+| :--- | :--- |
+| 🎯 **Skill Diagnostics & Gap Engine** | Evaluates proficiency against **464 industry competencies** across **4 core domains**, **15 job roles**, and **31 skills** using a deterministic Python scoring and weighted readiness engine. |
+| 📊 **Interactive Analytics & What-If Simulator** | Switch between **Compare (Grouped Bar)**, **Gap Magnitude**, and **Radar** views; filter, search, sort, toggle series, click bars to inspect skills across synchronized charts, zoom assessment trends with `<Brush>`, and drag **What-If sliders** to preview projected readiness gains. |
+| 📚 **Curriculum-to-Career Mapping** | Links enrolled college subjects (e.g., DBMS, OS, Java, Mathematics) to target role requirements and distinguishes syllabus exposure from assessment-verified mastery. |
+| 🧭 **Personalized Learning Roadmap** | Generates prioritized **Immediate**, **Short-Term**, **Medium-Term**, and **Long-Term** milestones with study-hour estimates, progress sliders, and curated learning resources. |
+| 🎙️ **Voice Mock Interviews** | Record spoken technical answers transcribed via **Groq Whisper** (`whisper-large-v3-turbo`) and evaluated with structured technical accuracy, clarity, and completeness rubrics. |
+| 🏆 **College Exam Marks Tracker** | Supports customizable college exam formats (default `MSE1 + MSE2 + ESE` or custom components totaling 100%) with weighted scores, judgment tiers, and component comparisons. |
+| 🐙 **GitHub Project Judge** | Inspects public GitHub repositories (`README.md`, recursive file extensions, detected tech stack) to score documentation, architecture footprint, and target-role alignment. |
+| 🔐 **Secure Auth & Row-Level Security** | Powered by **Supabase Auth** (Email + optional Google OAuth), JWT verification in FastAPI, and PostgreSQL **Row-Level Security (RLS)** policies. |
+
+---
+
+## 📸 Screenshots
+
+### 🏠 Landing Page & Live Platform Preview
+<p align="center">
+  <img src="docs/screenshots/landing-hero.png" alt="StudentPulse AI Landing Page and Platform Preview" width="100%" />
+</p>
+
+### 🧩 Core Capabilities & 4-Step Student Workflow
+<p align="center">
+  <img src="docs/screenshots/features-workflow.png" alt="StudentPulse AI Features and How It Works Workflow" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>🎬 Interactive Platform Walkthrough</strong><br/><br/>
+      <img src="docs/screenshots/demo-walkthrough.png" alt="How StudentPulse AI Works Modal" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>📡 FastAPI OpenAPI / Swagger Docs</strong><br/><br/>
+      <img src="docs/screenshots/api-docs.png" alt="StudentPulse AI FastAPI Swagger Documentation" width="100%" />
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **🎨 Frontend** | ![React](https://img.shields.io/badge/React_18-20232A?style=flat-square&logo=react&logoColor=61DAFB) ![Vite](https://img.shields.io/badge/Vite_6-646CFF?style=flat-square&logo=vite&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white) ![React Router](https://img.shields.io/badge/React_Router_v7-CA4245?style=flat-square&logo=react-router&logoColor=white) ![Recharts](https://img.shields.io/badge/Recharts_2-2563EB?style=flat-square) ![Lucide](https://img.shields.io/badge/Lucide_Icons-0F172A?style=flat-square) |
+| **⚡ Backend** | ![Python](https://img.shields.io/badge/Python_3.11+-3776AB?style=flat-square&logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white) ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy_2.0-D71F00?style=flat-square&logo=sqlalchemy&logoColor=white) ![Pydantic](https://img.shields.io/badge/Pydantic_v2-E92063?style=flat-square&logo=pydantic&logoColor=white) ![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white) |
+| **🗄️ Database & Auth** | ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=0F172A) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white) ![JWT](https://img.shields.io/badge/Supabase_JWT_%26_RLS-1D4ED8?style=flat-square) |
+| **🤖 AI & Integrations** | ![Groq](https://img.shields.io/badge/Groq_GPT--OSS--120B_%26_Whisper-F55036?style=flat-square) ![Gemini](https://img.shields.io/badge/Google_Gemini_2.5_Flash-4285F4?style=flat-square&logo=google&logoColor=white) ![GitHub](https://img.shields.io/badge/GitHub_Repo_Inspector-181717?style=flat-square&logo=github&logoColor=white) |
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    U["🎓 Student Browser"] --> FE["⚛️ React + Vite + Recharts UI"]
+    FE -- "Supabase Auth (JWT)" --> AUTH["🔐 Supabase Auth"]
+    FE -- "REST API + Bearer JWT" --> API["⚡ FastAPI Backend"]
+    API --> ENG["🧮 Deterministic Python Engines\n(Scoring • Gaps • Curriculum • Roadmap • Marks)"]
+    API --> DB[("🐘 Supabase PostgreSQL + RLS")]
+    API --> AI["🤖 Groq (Primary + Whisper)\n& Gemini 2.5 Flash Fallback"]
+    API --> GH["🐙 GitHub Public API\n(Project Judge)"]
+```
+
+<details>
+<summary><strong>📁 Project Directory Structure (click to expand)</strong></summary>
 
 ```text
-StudentPusleAI/
-├── frontend/                   # React 18, Vite, Tailwind CSS v4, Recharts, Lucide React
-│   └── src/
-│       ├── api/                # Typed fetch wrapper attaching Supabase Bearer JWT
-│       ├── components/         # BrandLogo, ProtectedRoute, loading/empty/error states
-│       ├── contexts/           # AuthContext (session, profile, signOut)
-│       ├── hooks/              # Reusable DB-backed data hooks (useAcademicOptions)
-│       ├── layouts/            # Responsive DashboardLayout with 9-module sidebar
-│       ├── pages/              # Landing, Auth, Onboarding, Dashboard, Career, Assessment,
-│       │                       # Skill Analysis, Curriculum, Roadmap, Analytics, Profile, Settings
-│       ├── services/           # Supabase JS client
-│       ├── styles/             # Strict 4-color design tokens (#DBEAFE, #F8FAFC, #EFF6FF, #FFFFFF)
-│       └── utils/              # Shared validation and formatting helpers
-├── backend/                    # Python FastAPI REST API
+StudentPulse/
+├── api/
+│   └── index.py                     # Vercel serverless FastAPI entrypoint
+├── backend/
 │   ├── app/
-│   │   ├── algorithms/         # Deterministic Python engines (scoring, gap analysis,
-│   │   │                       # curriculum matching, roadmap planner)
-│   │   ├── api/                # Modular FastAPI routers (/api/auth, /profile, /courses,
-│   │   │                       # /careers, /job-roles, /skills, /competencies,
-│   │   │                       # /assessments, /skill-analysis, /curriculum-mapping,
-│   │   │                       # /roadmap, /analytics)
-│   │   ├── core/               # Settings, SQLAlchemy DB session, Supabase JWT verification
-│   │   ├── integrations/       # Selective Gemini 2.5 Flash service with DB caching
-│   │   ├── models/             # Normalized SQLAlchemy 2.0 ORM entities
-│   │   ├── schemas/            # Pydantic v2 validation schemas
-│   │   ├── seeds/              # 464 competencies across 4 domains, 15 job roles, 31 skills,
-│   │   │                       # 13 canonical subjects, 93 validated diagnostic questions
-│   │   └── services/           # Shared domain orchestration
-│   ├── tests/                  # Pytest unit & integration tests
-│   └── main.py                 # FastAPI entrypoint
+│   │   ├── algorithms/              # Deterministic engines: scoring, gap_analysis,
+│   │   │                            # curriculum_mapping, roadmap_engine, academic_marks, project_evaluator
+│   │   ├── api/                     # FastAPI routers: auth, profile, courses, careers, assessments,
+│   │   │                            # intelligence, interviews, academic_marks, projects
+│   │   ├── core/                    # Config, SQLAlchemy engine, Supabase JWT verification
+│   │   ├── integrations/            # Groq / Gemini AI advisor & GitHub repository inspector
+│   │   ├── models/                  # SQLAlchemy 2.0 ORM entities
+│   │   ├── schemas/                 # Pydantic v2 request/response schemas
+│   │   ├── seeds/                   # 464 competencies, 4 domains, 15 roles, 31 skills, 93 questions
+│   │   └── services/                # Domain orchestration services
+│   ├── tests/                       # Pytest unit & API integration tests
+│   ├── main.py                      # FastAPI app entrypoint
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── api/                     # Authenticated fetch client (Supabase Bearer JWT)
+│   │   ├── components/              # InteractiveCharts, BrandLogo, ProtectedRoute, StatusStates
+│   │   ├── contexts/                # AuthContext (session, profile, signOut)
+│   │   ├── hooks/                   # useAcademicOptions
+│   │   ├── layouts/                 # Responsive DashboardLayout
+│   │   ├── pages/                   # Landing, Auth, Onboarding, Dashboard, Career, Assessment,
+│   │   │                            # MockInterview, SkillAnalysis, Curriculum, ExamMarks,
+│   │   │                            # ProjectReview, Roadmap, Analytics, Profile & Settings
+│   │   ├── services/                # Supabase JS client
+│   │   ├── styles/                  # Design tokens & Tailwind v4 base styles
+│   │   └── utils/                   # chartHelpers (simulation/filtering) & formatters
+│   ├── tests/                       # Node unit tests (chartHelpers & formatters)
+│   └── package.json
 ├── supabase/
 │   └── migrations/
 │       ├── 001_initial_schema.sql
-│       └── 002_rls_policies.sql
-└── .env.example
+│       ├── 002_rls_policies.sql
+│       └── 003_interview_marks_projects.sql
+├── docs/
+│   └── screenshots/                 # README screenshots
+├── vercel.json                      # Full-stack Vercel routing config
+├── LICENSE                          # MIT License
+└── README.md
 ```
 
----
-
-## Prerequisites
-
-- **Node.js** 20+ & npm
-- **Python** 3.11+
-- **Supabase project** (PostgreSQL + Authentication)
-- **Groq API key (`openai/gpt-oss-120b`)** and **Google Gemini API key (`gemini-2.5-flash`)** (Groq runs as primary AI for assessment generation & roadmap preparation with Gemini fallback; deterministic Python fallbacks activate automatically when keys are unavailable)
+</details>
 
 ---
 
-## Setup Instructions
+## 🚀 Quick Start
 
-### 1. Configure Supabase Database & Authentication
+### 📋 Prerequisites
 
-1. Create a new project in [Supabase](https://supabase.com/).
-2. Open the **SQL Editor** in your Supabase dashboard and run the migrations in order:
-   - `supabase/migrations/001_initial_schema.sql`
-   - `supabase/migrations/002_rls_policies.sql`
-3. In **Authentication -> Providers**, enable **Email** (and optionally **Google OAuth** with redirect URL `http://localhost:5173/auth/callback`).
-4. Copy your project credentials from **Project Settings -> API** and **Database**:
-   - `SUPABASE_URL`
-   - `SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `SUPABASE_JWT_SECRET`
-   - `DATABASE_URL` (PostgreSQL connection string, e.g. `postgresql+psycopg://postgres:<PASSWORD>@db.<REF>.supabase.co:5432/postgres`)
+- **Node.js** `20+` & `npm`
+- **Python** `3.11+`
+- A **[Supabase](https://supabase.com/)** project (PostgreSQL + Authentication)
+- *(Optional)* **Groq API key** (`openai/gpt-oss-120b` & Whisper STT) and **Google Gemini API key** (`gemini-2.5-flash`) — deterministic Python fallbacks activate automatically when keys are not provided.
 
-### 2. Configure Environment Variables
+### 1️⃣ Clone the Repository
+
+```bash
+git clone https://github.com/rupeshranjan-kiet/StudentPulse.git
+cd StudentPulse
+```
+
+### 2️⃣ Set Up Supabase Migrations
+
+Open the **SQL Editor** in your Supabase project and execute the migrations in order:
+
+1. `supabase/migrations/001_initial_schema.sql`
+2. `supabase/migrations/002_rls_policies.sql`
+3. `supabase/migrations/003_interview_marks_projects.sql`
+
+In **Authentication → Providers**, enable **Email** (and optionally **Google OAuth** with redirect URL `http://localhost:5173/auth/callback`).
+
+### 3️⃣ Configure Environment Variables
 
 Create `backend/.env`:
 
@@ -98,59 +204,78 @@ VITE_SUPABASE_URL=https://your-project-ref.supabase.co
 VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
 
-### 3. Install Dependencies & Seed Reference Data
+### 4️⃣ Install Dependencies & Seed Data
 
-#### Backend
+**Backend:**
 
 ```bash
 cd backend
 python -m venv .venv
+
 # Windows:
 .venv\Scripts\activate
-# macOS/Linux:
+# macOS / Linux:
 # source .venv/bin/activate
 
 pip install -r requirements.txt
 python -m app.seeds.seed_data
 ```
 
-#### Frontend
+**Frontend:**
 
 ```bash
 cd frontend
 npm install
 ```
 
-### 4. Run Locally
+### 5️⃣ Run Locally
 
-Start the FastAPI backend:
+**Terminal 1 — FastAPI Backend:**
 
 ```bash
 cd backend
-.venv\Scripts\uvicorn main:app --reload --port 8000
+.venv\Scripts\python -m uvicorn main:app --reload --port 8000
 ```
 
-Start the React Vite frontend:
+**Terminal 2 — React Vite Frontend:**
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-Open `http://localhost:5173`. Interactive API docs are available at `http://localhost:8000/api/docs`.
+- 🌐 **Frontend App:** `http://localhost:5173`
+- 📡 **Swagger API Docs:** `http://localhost:8000/api/docs`
 
 ---
 
-## Automated Tests
+## 📡 API Endpoints
 
-Run the backend algorithm and API integration tests:
+| Prefix | Description |
+| :--- | :--- |
+| `/api/health` | Backend, database, Supabase, Groq, and Gemini health checks |
+| `/api/auth` | Authentication configuration status & current verified user |
+| `/api/profile` | Student profile, academic metadata, and onboarding flow |
+| `/api/courses` | Course catalog and student semester course management |
+| `/api/careers`, `/api/job-roles`, `/api/skills`, `/api/competencies` | Career categories, 15 job roles, 31 skills, and 464+ industry competencies |
+| `/api/assessments` | Diagnostic assessment generation, submission, scoring, and history |
+| `/api/skill-analysis`, `/api/curriculum-mapping`, `/api/roadmap`, `/api/analytics` | Skill gap engine, curriculum alignment, roadmap tasks, and longitudinal analytics |
+| `/api/interviews` | Voice mock interviews with Groq Whisper STT and AI evaluation |
+| `/api/academic-marks` | Configurable college exam formats and subject marks scoring |
+| `/api/projects` | GitHub repository inspection and career-alignment evaluation |
+
+---
+
+## 🧪 Testing
+
+**Backend (Pytest unit & API integration tests):**
 
 ```bash
 cd backend
 .venv\Scripts\python -m pytest tests -v
 ```
 
-Run the frontend unit tests and build the production bundle:
+**Frontend (Unit tests & production bundle verification):**
 
 ```bash
 cd frontend
@@ -158,20 +283,20 @@ npm test
 npm run build
 ```
 
+---
 
-## Career Practice & Academic Evaluation Extensions
+## ☁️ Deployment
 
-### Database Migration (`003_interview_marks_projects.sql`)
-- `mock_interviews` & `mock_interview_turns`: spoken interview sessions, Whisper transcripts, audio metadata, and turn/overall rubric scores.
-- `college_exam_formats` & `student_subject_marks`: student-defined college exam structures (default `MSE1` + `MSE2` + `ESE`, or custom components summing to 100%) and per-course component marks.
-- `student_project_evaluations`: inspected public GitHub repository metadata, README excerpts, file extension distributions, detected stack, and role alignment scores.
+The repository includes [`vercel.json`](vercel.json) and [`api/index.py`](api/index.py) configured to build the Vite frontend (`frontend/dist`) and serve the FastAPI backend via `/api/*` serverless rewrites on **Vercel**.
 
-### Extended Backend Routers
-- `/api/interviews` (`backend/app/api/interviews.py`): Groq Whisper STT (`whisper-large-v3-turbo` with `whisper-large-v3` fallback), `openai/gpt-oss-120b` evaluation (Gemini + deterministic fallbacks), and deterministic session score aggregation.
-- `/api/academic-marks` (`backend/app/api/academic_marks.py`, `backend/app/algorithms/academic_marks.py`): configurable college exam formats and deterministic subject weighted scoring, completeness, and exam trajectory (`Improving`, `Consistent`, `Declining`).
-- `/api/projects` (`backend/app/api/projects.py`, `backend/app/integrations/github_service.py`, `backend/app/algorithms/project_evaluator.py`): safe `github.com` repository inspection reading `README` and recursive file extensions, deterministic scoring, and Groq/Gemini technical review.
+---
 
-### Extended Frontend Routes
-- `/mock-interview` (`MockInterviewPage.jsx`)
-- `/exam-marks` (`ExamMarksPage.jsx`)
-- `/projects` (`ProjectReviewPage.jsx`)
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for full details.
+
+---
+
+<div align="center">
+  Built with ❤️ by <a href="https://github.com/rupeshranjan-kiet"><strong>Rupesh Ranjan (@rupeshranjan-kiet)</strong></a>
+</div>
