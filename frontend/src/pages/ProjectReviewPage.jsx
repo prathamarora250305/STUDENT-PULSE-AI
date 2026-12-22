@@ -237,7 +237,7 @@ export function ProjectReviewPage() {
                   <Sparkles className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
-                      Project Judgment ({activeProject.evaluation_source})
+                      AI Project Review
                     </p>
                     <p className="text-sm text-[#0F172A] mt-1 leading-relaxed">{activeProject.ai_summary}</p>
                   </div>

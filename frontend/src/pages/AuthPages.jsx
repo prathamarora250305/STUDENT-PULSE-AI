@@ -8,6 +8,29 @@ import { useAcademicOptions } from '../hooks/useAcademicOptions';
 import { isSupabaseConfigured, supabase } from '../services/supabase';
 import { isValidEmail } from '../utils/formatters';
 
+function GoogleIcon() {
+  return (
+    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.86z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.29 14.29A7.2 7.2 0 0 1 4.91 12c0-.79.14-1.56.38-2.29V6.61H1.29a12 12 0 0 0 0 10.78l4-3.1z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"
+      />
+    </svg>
+  );
+}
+
 function AuthShell({ title, subtitle, children }) {
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
@@ -83,17 +106,26 @@ export function LoginPage() {
     else setResendMessage(`Verification email resent to ${email.trim()}.`);
   };
 
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
+
   const handleGoogleAuth = async () => {
     setError('');
     if (!supabase) {
       setError('Supabase authentication is not configured yet.');
       return;
     }
+    setGoogleSubmitting(true);
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: { prompt: 'select_account' },
+      },
     });
-    if (oauthError) setError(oauthError.message);
+    if (oauthError) {
+      setGoogleSubmitting(false);
+      setError(oauthError.message);
+    }
   };
 
   return (
@@ -162,10 +194,11 @@ export function LoginPage() {
       <button
         type="button"
         onClick={handleGoogleAuth}
-        disabled={!isSupabaseConfigured}
-        className="w-full py-2.5 rounded-xl sp-btn-secondary text-sm font-semibold disabled:opacity-60 cursor-pointer"
+        disabled={googleSubmitting || !isSupabaseConfigured}
+        className="w-full py-2.5 rounded-xl sp-btn-secondary text-sm font-semibold inline-flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer"
       >
-        Continue with Google
+        <GoogleIcon />
+        <span>{googleSubmitting ? 'Redirecting to Google...' : 'Continue with Google'}</span>
       </button>
 
       <p className="text-center text-xs text-[#475569]">
@@ -189,11 +222,32 @@ export function RegisterPage() {
     institution: '',
     program: '',
     specialization: '',
-    semester: '5',
-    academicYear: '2026-2027',
+    semester: '',
+    academicYear: '',
   });
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
+
+  const handleGoogleAuth = async () => {
+    setError('');
+    if (!supabase) {
+      setError('Supabase authentication is not configured yet.');
+      return;
+    }
+    setGoogleSubmitting(true);
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    if (oauthError) {
+      setGoogleSubmitting(false);
+      setError(oauthError.message);
+    }
+  };
   const [error, setError] = useState('');
   const [resendNote, setResendNote] = useState('');
   const [verificationSent, setVerificationSent] = useState(false);
@@ -316,7 +370,7 @@ export function RegisterPage() {
             required
             value={form.fullName}
             onChange={updateField('fullName')}
-            placeholder="Sarthak Sharma"
+            placeholder="Enter your full name"
             className="w-full px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm focus:outline-none focus:border-[#2563EB] focus:bg-white"
           />
         </div>
@@ -328,7 +382,7 @@ export function RegisterPage() {
             required
             value={form.email}
             onChange={updateField('email')}
-            placeholder="sarthak@university.edu"
+            placeholder="Enter your email address"
             className="w-full px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm focus:outline-none focus:border-[#2563EB] focus:bg-white"
           />
         </div>
@@ -373,7 +427,7 @@ export function RegisterPage() {
               required
               value={form.program}
               onChange={updateField('program')}
-              placeholder="e.g., B.Tech in CSE"
+              placeholder="Select program"
               className="w-full px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm focus:outline-none focus:border-[#2563EB] focus:bg-white"
             />
             <datalist id="auth-programs-list">
@@ -388,7 +442,7 @@ export function RegisterPage() {
               type="text"
               value={form.specialization}
               onChange={updateField('specialization')}
-              placeholder="e.g., Data Science"
+              placeholder="Optional"
               className="w-full px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm focus:outline-none focus:border-[#2563EB] focus:bg-white"
             />
           </div>
@@ -398,10 +452,14 @@ export function RegisterPage() {
           <div>
             <label className="block text-xs font-semibold text-[#334155] mb-1">Current Semester</label>
             <select
+              required
               value={form.semester}
               onChange={updateField('semester')}
               className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm focus:outline-none focus:border-[#2563EB] focus:bg-white"
             >
+              <option value="" disabled>
+                Select semester
+              </option>
               {semesters.map((s) => (
                 <option key={s.id || s.number} value={s.number}>
                   {s.label}
@@ -416,7 +474,7 @@ export function RegisterPage() {
               required
               value={form.academicYear}
               onChange={updateField('academicYear')}
-              placeholder="2026-2027"
+              placeholder="YYYY-YYYY"
               className="w-full px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-sm focus:outline-none focus:border-[#2563EB] focus:bg-white"
             />
           </div>
@@ -431,6 +489,22 @@ export function RegisterPage() {
           <span>{submitting ? 'Creating account...' : 'Create Account'}</span>
         </button>
       </form>
+
+      <div className="relative flex items-center justify-center">
+        <div className="border-t border-[#E2E8F0] w-full" />
+        <span className="bg-white px-3 text-xs text-[#64748B]">or</span>
+        <div className="border-t border-[#E2E8F0] w-full" />
+      </div>
+
+      <button
+        type="button"
+        onClick={handleGoogleAuth}
+        disabled={googleSubmitting || !isSupabaseConfigured}
+        className="w-full py-2.5 rounded-xl sp-btn-secondary text-sm font-semibold inline-flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer"
+      >
+        <GoogleIcon />
+        <span>{googleSubmitting ? 'Redirecting to Google...' : 'Continue with Google'}</span>
+      </button>
 
       <p className="text-center text-xs text-[#475569]">
         Already registered?{' '}
@@ -584,9 +658,52 @@ export function ResetPasswordPage() {
 export function AuthCallbackPage() {
   const { user, profile, loading, profileLoading } = useAuth();
   const navigate = useNavigate();
+  const [callbackError, setCallbackError] = useState('');
+  const [exchanging, setExchanging] = useState(true);
 
   useEffect(() => {
-    if (!loading && !profileLoading) {
+    let active = true;
+
+    async function handleOAuthCallback() {
+      const searchParams = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const errDesc =
+        searchParams.get('error_description') ||
+        hashParams.get('error_description') ||
+        searchParams.get('error') ||
+        hashParams.get('error');
+
+      if (errDesc) {
+        if (active) {
+          setCallbackError(errDesc);
+          setExchanging(false);
+        }
+        return;
+      }
+
+      const code = searchParams.get('code');
+      if (code && supabase) {
+        const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+        if (exchangeError && active) {
+          setCallbackError(exchangeError.message);
+        }
+      } else if (supabase && (hashParams.get('access_token') || hashParams.get('refresh_token'))) {
+        await supabase.auth.getSession();
+      }
+
+      if (active) {
+        setExchanging(false);
+      }
+    }
+
+    handleOAuthCallback();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!exchanging && !callbackError && !loading && !profileLoading) {
       if (!user) {
         navigate('/login', { replace: true });
       } else if (profile?.onboarding_completed) {
@@ -595,14 +712,34 @@ export function AuthCallbackPage() {
         navigate('/onboarding', { replace: true });
       }
     }
-  }, [loading, profileLoading, user, profile, navigate]);
+  }, [exchanging, callbackError, loading, profileLoading, user, profile, navigate]);
 
   return (
-    <AuthShell title="Completing sign-in" subtitle="Verifying your credentials with Supabase Auth...">
-      <div className="flex items-center gap-3 p-4 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] text-sm text-[#0F172A]">
-        <CheckCircle2 className="w-5 h-5 text-[#2563EB]" />
-        <span>Redirecting you to your StudentPulse AI workspace...</span>
-      </div>
+    <AuthShell
+      title={callbackError ? 'Sign-in could not be completed' : 'Completing sign-in'}
+      subtitle={
+        callbackError
+          ? 'Google or email authentication returned an error.'
+          : 'Verifying your credentials with Supabase Auth...'
+      }
+    >
+      {callbackError ? (
+        <div className="space-y-4">
+          <ErrorBanner message={callbackError} />
+          <Link
+            to="/login"
+            className="w-full py-2.5 rounded-xl sp-btn-primary text-sm font-semibold flex items-center justify-center gap-2"
+          >
+            <span>Back to Login</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      ) : (
+        <div className="flex items-center gap-3 p-4 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] text-sm text-[#0F172A]">
+          <CheckCircle2 className="w-5 h-5 text-[#2563EB]" />
+          <span>Redirecting you to your StudentPulse AI workspace...</span>
+        </div>
+      )}
     </AuthShell>
   );
 }

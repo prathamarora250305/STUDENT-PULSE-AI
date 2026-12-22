@@ -14,10 +14,8 @@ def auth_config_status(settings: Settings = Depends(get_settings)):
     """Report authentication & integration readiness without exposing secrets."""
     return {
         "supabase_configured": settings.is_supabase_configured,
-        "groq_configured": settings.is_groq_configured,
-        "groq_model": settings.groq_model,
-        "gemini_configured": settings.is_gemini_configured,
-        "gemini_model": settings.gemini_model,
+        "ai_configured": settings.is_groq_configured or settings.is_gemini_configured,
+        "speech_configured": settings.is_groq_configured,
         "environment": settings.environment,
     }
 

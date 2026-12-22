@@ -131,7 +131,7 @@ export function SkillAnalysisPage() {
             </button>
           </div>
 
-          {/* Gemini Contextual Explanation */}
+          {/* AI Contextual Explanation */}
           <div className="sp-card-tint p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-white border border-[#DBEAFE] flex items-center justify-center text-[#2563EB] shrink-0">
@@ -139,13 +139,7 @@ export function SkillAnalysisPage() {
               </div>
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
-                  Advisor Summary (
-                  {analysis.ai_source === 'groq' || analysis.ai_source === 'groq_cache'
-                    ? 'Groq GPT-OSS-120B'
-                    : analysis.ai_source === 'gemini' || analysis.ai_source === 'gemini_cache'
-                    ? 'Gemini 2.5 Flash Fallback'
-                    : 'Deterministic Engine'}
-                  )
+                  AI Advisor Summary
                 </p>
                 <p className="text-sm text-[#0F172A] mt-1 leading-relaxed">{analysis.ai_explanation}</p>
               </div>

@@ -547,17 +547,15 @@ export function SettingsPage() {
               </p>
             </div>
             <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-              <p className="font-semibold text-[#64748B]">Groq Primary AI &amp; Whisper</p>
+              <p className="font-semibold text-[#64748B]">AI Analysis Engine</p>
               <p className="font-bold text-[#0F172A] mt-1">
-                {sysStatus?.groq_configured
-                  ? `${sysStatus.groq_model || 'openai/gpt-oss-120b'} + ${sysStatus.whisper_model || 'whisper-large-v3-turbo'}`
-                  : 'Not Configured'}
+                {sysStatus?.ai_configured ? 'Active' : 'Standard Mode'}
               </p>
             </div>
             <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-              <p className="font-semibold text-[#64748B]">Gemini Fallback AI</p>
+              <p className="font-semibold text-[#64748B]">Voice Speech-to-Text</p>
               <p className="font-bold text-[#0F172A] mt-1">
-                {sysStatus?.gemini_configured ? sysStatus.gemini_model || 'gemini-2.5-flash' : 'Deterministic Fallback'}
+                {sysStatus?.speech_configured ? 'Active' : 'Unavailable'}
               </p>
             </div>
           </div>

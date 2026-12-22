@@ -150,7 +150,7 @@ export function MockInterviewPage() {
           ),
         };
       });
-      setSuccess(`Transcribed via Groq ${stt.transcription_model}. Review your response and evaluate.`);
+      setSuccess('Spoken answer transcribed successfully. Review your response and evaluate.');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -211,7 +211,7 @@ export function MockInterviewPage() {
   const handleEvaluateTurn = async () => {
     if (!interview || !currentTurn) return;
     if (!transcriptDraft.trim()) {
-      setError('Record your spoken answer via Whisper (or enter a response) before evaluating.');
+      setError('Record your spoken answer (or enter a response) before evaluating.');
       return;
     }
     setEvaluating(true);
@@ -258,8 +258,8 @@ export function MockInterviewPage() {
 
   return (
     <DashboardLayout
-      title="AI Voice Mock Interview (WhisperFlow)"
-      subtitle="Answer role-specific questions aloud — Groq Whisper transcribes speech to text for GPT-OSS-120B evaluation"
+      title="AI Voice Mock Interview"
+      subtitle="Answer role-specific questions aloud — StudentPulse AI transcribes your speech and evaluates your response"
     >
       <div className="space-y-6">
         <ErrorBanner message={error} />
@@ -361,7 +361,7 @@ export function MockInterviewPage() {
               </p>
             </div>
 
-            {/* Whisper Recording & Upload Controls */}
+            {/* Voice Recording & Upload Controls */}
             <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -400,13 +400,13 @@ export function MockInterviewPage() {
                     className="px-3.5 py-2.5 rounded-xl sp-btn-secondary text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <FileAudio className="w-4 h-4 text-[#2563EB]" />
-                    <span>{transcribing ? 'Transcribing with Whisper...' : 'Upload Audio'}</span>
+                    <span>{transcribing ? 'Transcribing audio...' : 'Upload Audio'}</span>
                   </button>
                 </div>
 
                 {currentTurn.transcription_model && (
                   <span className="px-2.5 py-1 rounded-full bg-[#DBEAFE] text-[#1D4ED8] text-[11px] font-bold">
-                    Transcribed via {currentTurn.transcription_model}
+                    Audio Transcribed
                     {currentTurn.audio_duration_seconds ? ` · ${currentTurn.audio_duration_seconds}s` : ''}
                   </span>
                 )}
@@ -414,13 +414,13 @@ export function MockInterviewPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#334155] mb-1.5">
-                  Candidate Answer Transcript (Whisper Speech-to-Text Output)
+                  Candidate Answer Transcript (Speech-to-Text Output)
                 </label>
                 <textarea
                   rows={4}
                   value={transcriptDraft}
                   onChange={(e) => setTranscriptDraft(e.target.value)}
-                  placeholder="Click 'Record Spoken Answer' to transcribe via Groq Whisper, upload an audio clip, or type/edit your answer here..."
+                  placeholder="Click 'Record Spoken Answer' to transcribe your voice, upload an audio clip, or type/edit your answer here..."
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#CBD5E1] text-sm focus:outline-none focus:border-[#2563EB]"
                 />
               </div>
@@ -562,10 +562,10 @@ export function MockInterviewPage() {
               </div>
 
               <div className="p-3.5 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] text-xs text-[#334155] space-y-1">
-                <p className="font-semibold text-[#0F172A]">Powered by Groq Whisper + GPT-OSS-120B</p>
+                <p className="font-semibold text-[#0F172A]">Powered by StudentPulse AI Voice Engine</p>
                 <p>
-                  Your spoken answers are transcribed via Groq Whisper (`whisper-large-v3-turbo`) and scored on
-                  technical accuracy, completeness, and clarity.
+                  Your spoken answers are automatically transcribed and scored on technical accuracy, completeness, and
+                  clarity.
                 </p>
               </div>
 

@@ -400,7 +400,7 @@ export function LandingPage() {
             <ul className="space-y-2.5 pt-2">
               {[
                 'Distinguishes academic course coverage from verified assessment mastery',
-                'Deterministic Python gap engine paired with Gemini contextual guidance',
+                'Deterministic gap analysis paired with personalized AI guidance',
                 'Tracks longitudinal assessment progress as you retake diagnostics',
               ].map((point) => (
                 <li key={point} className="flex items-start gap-2.5 text-sm text-[#334155]">

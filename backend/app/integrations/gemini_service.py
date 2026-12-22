@@ -502,7 +502,7 @@ class GeminiAdvisorService:
     def transcribe_interview_audio(self, audio_bytes: bytes, filename: str = "answer.webm") -> dict:
         """Transcribe spoken candidate answer audio using Groq Whisper (whisper-large-v3-turbo -> whisper-large-v3)."""
         if not self._groq_client:
-            raise RuntimeError("Groq API key is not configured for Whisper speech-to-text.")
+            raise RuntimeError("Speech-to-text service is currently unavailable.")
         if not audio_bytes:
             raise ValueError("Uploaded audio recording is empty.")
 
@@ -530,7 +530,7 @@ class GeminiAdvisorService:
                 last_exc = exc
                 logger.warning("Groq Whisper model %s failed (%s)", model_name, exc)
 
-        raise RuntimeError(f"Whisper audio transcription failed: {last_exc}")
+        raise RuntimeError("Audio transcription failed. Please try recording again or enter your answer manually.")
 
     def generate_mock_interview_questions(
         self,

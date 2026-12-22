@@ -578,7 +578,7 @@ export function AssessmentPage() {
                       <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" /> Include AI-validated fresh question
                     </span>
                     <br />
-                    Generates and validates one new scenario question via Groq (GPT-OSS-120B) with Gemini fallback.
+                    Generates and validates one new AI scenario question tailored to your target role.
                   </span>
                 </label>
               </div>

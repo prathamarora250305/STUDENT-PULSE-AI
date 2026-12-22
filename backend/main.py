@@ -1,6 +1,6 @@
 """StudentPulse AI FastAPI application entrypoint."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
@@ -26,6 +26,31 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+_PUBLIC_CACHEABLE_PREFIXES = (
+    "/api/reference/",
+    "/api/careers/",
+    "/api/job-roles",
+    "/api/skills",
+    "/api/competencies",
+    "/api/courses/catalog",
+)
+
+
+@app.middleware("http")
+async def add_cache_control_headers(request: Request, call_next):
+    """Attach Vercel CDN & browser cache headers to public read-only catalog endpoints."""
+    response = await call_next(request)
+    if request.method == "GET" and response.status_code == 200:
+        path = request.url.path
+        if any(path.startswith(prefix) for prefix in _PUBLIC_CACHEABLE_PREFIXES):
+            response.headers.setdefault(
+                "Cache-Control",
+                "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+            )
+        elif "Cache-Control" not in response.headers and path.startswith("/api/"):
+            response.headers["Cache-Control"] = "private, no-store"
+    return response
+
 
 @app.get("/api/health", tags=["System"])
 def health_check():
@@ -44,13 +69,10 @@ def health_check():
     return {
         "status": "ok",
         "database_connected": db_connected,
-        "database_error": db_error,
+        "database_error": None if settings.environment == "production" else db_error,
         "supabase_configured": settings.is_supabase_configured,
-        "groq_configured": settings.is_groq_configured,
-        "groq_model": settings.groq_model,
-        "whisper_model": settings.groq_whisper_model,
-        "gemini_configured": settings.is_gemini_configured,
-        "gemini_model": settings.gemini_model,
+        "ai_configured": settings.is_groq_configured or settings.is_gemini_configured,
+        "speech_configured": settings.is_groq_configured,
     }
 
 

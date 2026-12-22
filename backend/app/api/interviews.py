@@ -30,7 +30,7 @@ from app.schemas.schemas import (
 )
 from app.services.intelligence_service import get_latest_student_skill_scores
 
-router = APIRouter(prefix="/interviews", tags=["Mock Interviews (Whisper)"])
+router = APIRouter(prefix="/interviews", tags=["Mock Interviews"])
 
 _MAX_AUDIO_BYTES = 25 * 1024 * 1024
 _ALLOWED_AUDIO_EXTENSIONS = {".webm", ".wav", ".mp3", ".m4a", ".ogg", ".flac", ".mp4", ".mpeg", ".mpga"}
@@ -261,7 +261,7 @@ def transcribe_turn_audio(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ):
-    """Convert candidate's spoken audio answer to text using Groq Whisper."""
+    """Convert candidate's spoken audio answer to text."""
     interview, turn = _load_owned_turn(db, interview_id, turn_id, profile.id)
     if interview.status == "completed":
         raise HTTPException(
@@ -335,7 +335,7 @@ def evaluate_turn_transcript(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ):
-    """Evaluate a transcribed spoken answer using Groq (openai/gpt-oss-120b) with Gemini fallback."""
+    """Evaluate a transcribed spoken answer and return structured feedback."""
     interview, turn = _load_owned_turn(db, interview_id, turn_id, profile.id)
     if interview.status == "completed":
         raise HTTPException(
@@ -362,7 +362,7 @@ def transcribe_and_evaluate_turn_audio(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ):
-    """Combined Whisperflow pipeline: transcribe candidate audio via Groq Whisper and evaluate immediately."""
+    """Combined audio pipeline: transcribe candidate audio and evaluate immediately."""
     interview, turn = _load_owned_turn(db, interview_id, turn_id, profile.id)
     if interview.status == "completed":
         raise HTTPException(

@@ -1,5 +1,10 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api } from '../api/client';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+  api,
+  clearSessionTokenCache,
+  getCachedProfileSync,
+  invalidateUserApiCache,
+} from '../api/client';
 import { isSupabaseConfigured, supabase } from '../services/supabase';
 
 const AuthContext = createContext(null);
@@ -11,15 +16,16 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState(null);
+  const activeUserIdRef = useRef(null);
 
-  const loadProfile = useCallback(async (activeSession) => {
+  const loadProfile = useCallback(async (activeSession, { bypassCache = false } = {}) => {
     if (!activeSession) {
       setProfile(null);
       setProfileError(null);
       return null;
     }
     try {
-      const data = await api.getProfile();
+      const data = await api.getProfile({ bypassCache });
       setProfile(data);
       setProfileError(null);
       return data;
@@ -41,9 +47,20 @@ export function AuthProvider({ children }) {
       const { data } = await supabase.auth.getSession();
       if (!mounted) return;
       const activeSession = data?.session || null;
+      const uid = activeSession?.user?.id || null;
+      activeUserIdRef.current = uid;
       setSession(activeSession);
       setUser(activeSession?.user || null);
-      if (activeSession) {
+
+      if (activeSession && uid) {
+        const cached = getCachedProfileSync(uid);
+        if (cached) {
+          // Instant hydration on reload; refresh quietly in background
+          setProfile(cached);
+          setLoading(false);
+          loadProfile(activeSession);
+          return;
+        }
         await loadProfile(activeSession);
       }
       if (mounted) setLoading(false);
@@ -55,15 +72,37 @@ export function AuthProvider({ children }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
+    } = supabase.auth.onAuthStateChange(async (event, newSession) => {
       if (!mounted) return;
-      if (newSession) {
-        setProfileLoading(true);
+      clearSessionTokenCache();
+
+      const nextUid = newSession?.user?.id || null;
+      if (newSession && nextUid) {
+        const isSameUser = activeUserIdRef.current === nextUid;
+        activeUserIdRef.current = nextUid;
         setSession(newSession);
         setUser(newSession.user || null);
+
+        // Skip redundant blocking profile refetch on INITIAL_SESSION or token refresh for same user
+        if (isSameUser && (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED')) {
+          if (mounted) setLoading(false);
+          return;
+        }
+
+        const cached = getCachedProfileSync(nextUid);
+        if (cached) {
+          setProfile(cached);
+          setLoading(false);
+          loadProfile(newSession);
+          return;
+        }
+
+        setProfileLoading(true);
         await loadProfile(newSession);
         if (mounted) setProfileLoading(false);
       } else {
+        activeUserIdRef.current = null;
+        invalidateUserApiCache();
         setSession(null);
         setUser(null);
         setProfile(null);
@@ -79,6 +118,9 @@ export function AuthProvider({ children }) {
   }, [loadProfile]);
 
   const signOut = useCallback(async () => {
+    clearSessionTokenCache();
+    invalidateUserApiCache();
+    activeUserIdRef.current = null;
     if (supabase) {
       await supabase.auth.signOut();
     }
@@ -87,7 +129,10 @@ export function AuthProvider({ children }) {
     setProfile(null);
   }, []);
 
-  const refreshProfile = useCallback(() => loadProfile(session), [loadProfile, session]);
+  const refreshProfile = useCallback(
+    () => loadProfile(session, { bypassCache: true }),
+    [loadProfile, session]
+  );
 
   return (
     <AuthContext.Provider

@@ -1,8 +1,12 @@
 # Environment & secrets
 .env
-.env.local
+.env.*
+!.env.example
 backend/.env
 frontend/.env
+
+# Deployment & local tooling
+.vercel
 
 # Python
 backend/.venv/
@@ -16,9 +20,11 @@ frontend/node_modules/
 frontend/dist/
 npm-debug.log*
 
+# Local capstone report exports
+*.docx
+*.pdf
+StudentPulse_AI_Capstone_Report*.md
+
 # OS / IDE
 .DS_Store
 .vscode/
-
-.vercel
-.env*

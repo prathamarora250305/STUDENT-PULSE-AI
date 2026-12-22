@@ -2,6 +2,17 @@ import { supabase } from '../services/supabase';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api').replace(/\/$/, '');
 
+const CACHE_PREFIX = 'sp_api_cache_v1:';
+const PUBLIC_CACHE_TTL_MS = 30 * 60 * 1000; // 30 min for static reference catalogs
+const USER_CACHE_TTL_MS = 2 * 60 * 1000; // 2 min for user-scoped GET endpoints
+const SWR_STALE_MS = 20 * 1000; // Silently revalidate cached user data after 20s
+
+const memoryCache = new Map();
+const inFlightRequests = new Map();
+let cachedSessionInfo = { userId: null, token: null, fetchedAt: 0 };
+
+const NON_CACHEABLE_PREFIXES = ['/health', '/auth/status'];
+
 export class ApiError extends Error {
   constructor(message, status, data = null) {
     super(message);
@@ -11,25 +22,114 @@ export class ApiError extends Error {
   }
 }
 
-async function getAccessToken() {
-  if (!supabase) return null;
-  const { data } = await supabase.auth.getSession();
-  return data?.session?.access_token || null;
+function getStorage() {
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      return window.sessionStorage;
+    }
+  } catch {
+    // Ignore restricted storage environments
+  }
+  return null;
 }
 
-export async function apiRequest(path, options = {}) {
-  const { method = 'GET', body, headers = {}, requiresAuth = true } = options;
+function readCacheEntry(cacheKey) {
+  const now = Date.now();
+  const mem = memoryCache.get(cacheKey);
+  if (mem) {
+    if (mem.expiresAt > now) return mem;
+    memoryCache.delete(cacheKey);
+  }
+  const storage = getStorage();
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(`${CACHE_PREFIX}${cacheKey}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.expiresAt > now) {
+      memoryCache.set(cacheKey, parsed);
+      return parsed;
+    }
+    storage.removeItem(`${CACHE_PREFIX}${cacheKey}`);
+  } catch {
+    // Ignore corrupted cache entries
+  }
+  return null;
+}
+
+function writeCacheEntry(cacheKey, data, ttlMs) {
+  const now = Date.now();
+  const entry = { data, cachedAt: now, expiresAt: now + ttlMs };
+  memoryCache.set(cacheKey, entry);
+  const storage = getStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(`${CACHE_PREFIX}${cacheKey}`, JSON.stringify(entry));
+  } catch {
+    // Ignore storage quota errors; in-memory cache still works
+  }
+}
+
+export function invalidateUserApiCache() {
+  for (const key of Array.from(memoryCache.keys())) {
+    if (key.startsWith('user:')) {
+      memoryCache.delete(key);
+    }
+  }
+  const storage = getStorage();
+  if (!storage) return;
+  try {
+    for (let i = storage.length - 1; i >= 0; i -= 1) {
+      const k = storage.key(i);
+      if (k && k.startsWith(`${CACHE_PREFIX}user:`)) {
+        storage.removeItem(k);
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function clearSessionTokenCache() {
+  cachedSessionInfo = { userId: null, token: null, fetchedAt: 0 };
+}
+
+export function getCachedProfileSync(userId) {
+  if (!userId) return null;
+  const entry = readCacheEntry(`user:${userId}:/profile`);
+  return entry ? entry.data : null;
+}
+
+async function getSessionAuth() {
+  if (!supabase) return { userId: null, token: null };
+  const now = Date.now();
+  if (cachedSessionInfo.token && now - cachedSessionInfo.fetchedAt < 10_000) {
+    return cachedSessionInfo;
+  }
+  const { data } = await supabase.auth.getSession();
+  const session = data?.session || null;
+  cachedSessionInfo = {
+    userId: session?.user?.id || null,
+    token: session?.access_token || null,
+    fetchedAt: now,
+  };
+  return cachedSessionInfo;
+}
+
+function isCacheableGet(path, method, bypassCache) {
+  if (method !== 'GET' || bypassCache) return false;
+  if (path.includes('regenerate=true')) return false;
+  return !NON_CACHEABLE_PREFIXES.some((prefix) => path.startsWith(prefix));
+}
+
+async function performFetch(path, { method, body, headers, token }) {
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
   const requestHeaders = {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...headers,
   };
-
-  if (requiresAuth) {
-    const token = await getAccessToken();
-    if (token) {
-      requestHeaders.Authorization = `Bearer ${token}`;
-    }
+  if (token) {
+    requestHeaders.Authorization = `Bearer ${token}`;
   }
 
   let response;
@@ -41,7 +141,7 @@ export async function apiRequest(path, options = {}) {
     });
   } catch (err) {
     throw new ApiError(
-      'Unable to reach the StudentPulse AI backend server. Ensure FastAPI is running on port 8000.',
+      'Unable to reach the StudentPulse AI backend server. Please check your connection and try again.',
       0,
       err
     );
@@ -58,13 +158,76 @@ export async function apiRequest(path, options = {}) {
   return data;
 }
 
+export async function apiRequest(path, options = {}) {
+  const {
+    method = 'GET',
+    body,
+    headers = {},
+    requiresAuth = true,
+    bypassCache = false,
+    cacheTtlMs,
+  } = options;
+
+  const upperMethod = method.toUpperCase();
+  const auth = requiresAuth ? await getSessionAuth() : { userId: null, token: null };
+  const canCache = isCacheableGet(path, upperMethod, bypassCache);
+  const scope = requiresAuth ? (auth.userId ? `user:${auth.userId}` : null) : 'public';
+  const cacheKey = canCache && scope ? `${scope}:${path}` : null;
+  const ttlMs = cacheTtlMs ?? (requiresAuth ? USER_CACHE_TTL_MS : PUBLIC_CACHE_TTL_MS);
+
+  if (cacheKey) {
+    const hit = readCacheEntry(cacheKey);
+    if (hit) {
+      // Stale-while-revalidate: refresh quietly in background if older than 20s
+      if (requiresAuth && Date.now() - hit.cachedAt > SWR_STALE_MS && !inFlightRequests.has(cacheKey)) {
+        const bgPromise = performFetch(path, { method: upperMethod, body, headers, token: auth.token })
+          .then((freshData) => {
+            writeCacheEntry(cacheKey, freshData, ttlMs);
+            return freshData;
+          })
+          .catch(() => hit.data)
+          .finally(() => inFlightRequests.delete(cacheKey));
+        inFlightRequests.set(cacheKey, bgPromise);
+      }
+      return hit.data;
+    }
+
+    // Deduplicate concurrent identical GET requests
+    if (inFlightRequests.has(cacheKey)) {
+      return inFlightRequests.get(cacheKey);
+    }
+  }
+
+  const requestPromise = performFetch(path, {
+    method: upperMethod,
+    body,
+    headers,
+    token: auth.token,
+  }).then((data) => {
+    if (cacheKey) {
+      writeCacheEntry(cacheKey, data, ttlMs);
+    } else if (upperMethod !== 'GET') {
+      // Any mutation invalidates user-scoped cached GET responses so subsequent reads are fresh
+      invalidateUserApiCache();
+    }
+    return data;
+  });
+
+  if (cacheKey) {
+    inFlightRequests.set(cacheKey, requestPromise);
+    requestPromise.finally(() => inFlightRequests.delete(cacheKey));
+  }
+
+  return requestPromise;
+}
+
 export const api = {
   // System & Auth
   health: () => apiRequest('/health', { requiresAuth: false }),
   authStatus: () => apiRequest('/auth/status', { requiresAuth: false }),
   authMe: () => apiRequest('/auth/me'),
 
-  // Reference & Careers
+  // Reference & Careers (long-lived public cache)
   academicOptions: () => apiRequest('/reference/academic-options', { requiresAuth: false }),
   careerCategories: () => apiRequest('/careers/categories', { requiresAuth: false }),
   jobRoles: (categoryId) =>
@@ -88,7 +251,7 @@ export const api = {
   },
 
   // Profile & Courses
-  getProfile: () => apiRequest('/profile'),
+  getProfile: (options = {}) => apiRequest('/profile', options),
   updateProfile: (payload) => apiRequest('/profile', { method: 'PATCH', body: payload }),
   completeOnboarding: (payload) => apiRequest('/profile/onboarding', { method: 'POST', body: payload }),
 
@@ -110,13 +273,14 @@ export const api = {
   skillAnalysis: () => apiRequest('/skill-analysis'),
   skillAnalysisHistory: () => apiRequest('/skill-analysis/history'),
   curriculumMapping: () => apiRequest('/curriculum-mapping'),
-  getRoadmap: (regenerate = false) => apiRequest(`/roadmap?regenerate=${regenerate ? 'true' : 'false'}`),
+  getRoadmap: (regenerate = false) =>
+    apiRequest(`/roadmap?regenerate=${regenerate ? 'true' : 'false'}`, { bypassCache: regenerate }),
   updateRoadmapTask: (taskId, payload) =>
     apiRequest(`/roadmap/tasks/${taskId}`, { method: 'PATCH', body: payload }),
   dashboardAnalytics: () => apiRequest('/analytics/dashboard'),
   skillProgress: () => apiRequest('/analytics/skill-progress'),
 
-  // Voice Mock Interviews (Groq Whisper + AI Evaluator)
+  // Voice Mock Interviews (AI Speech-to-Text + Evaluator)
   startMockInterview: (payload) => apiRequest('/interviews/start', { method: 'POST', body: payload }),
   mockInterviewHistory: () => apiRequest('/interviews/history'),
   getMockInterview: (interviewId) => apiRequest(`/interviews/${interviewId}`),
